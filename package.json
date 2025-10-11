@@ -1,0 +1,23 @@
+{
+  "name": "imagin-deco",
+  "version": "1.0.0",
+  "description": "Portfolio automatique pour Imagin'In - Peinture décorative",
+  "main": "scripts/generate.js",
+  "scripts": {
+    "build": "node scripts/generate.js",
+    "test": "node scripts/generate.js"
+  },
+  "keywords": [
+    "portfolio",
+    "photography",
+    "static-site"
+  ],
+  "author": "Imagin'In",
+  "license": "MIT",
+  "dependencies": {
+    "sharp": "^0.33.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
