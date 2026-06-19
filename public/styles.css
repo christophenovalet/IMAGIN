@@ -1,5 +1,5 @@
 /* ========================================
-   IMAGIN'IN - Modern Portfolio Styles
+   IMAG'IN - Modern Portfolio Styles
    ======================================== */
 
 /* Reset & Base */
@@ -57,11 +57,31 @@ body {
   -webkit-backdrop-filter: blur(10px);
 }
 
+.site-header .container {
+  max-width: none;
+  padding: 0;
+}
+
 .header-content {
   display: flex;
-  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+}
+
+.logo {
+  width: 50%;
+  padding: 26px 20px;
+  display: flex;
   align-items: center;
-  padding: 30px 0;
+}
+
+.main-nav {
+  width: 50%;
+  padding: 26px 60px;
+  background: var(--color-light);
+  justify-content: flex-end;
+  align-items: center;
 }
 
 .logo {
@@ -110,13 +130,32 @@ body {
   width: 100%;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .header-content {
-    padding: 20px 0;
+    flex-direction: row;
+  }
+
+  .logo {
+    width: auto;
+    flex: 1;
+    padding: 22px 20px;
+  }
+
+  .main-nav {
+    width: auto;
+    padding: 22px 20px;
+    background: transparent;
+  }
+}
+
+@media (max-width: 768px) {
+  .logo {
+    padding: 18px 20px;
   }
 
   .main-nav {
     gap: 20px;
+    padding: 18px 20px;
   }
 
   .main-nav a {
@@ -646,5 +685,74 @@ img[loading="lazy"] {
     grid-template-columns: 1fr;
     gap: 15px;
     padding: 20px 0 40px;
+  }
+}
+
+/* ========================================
+   Badges Avant / Apres
+   ======================================== */
+
+.project-grid-item,
+.comparison-item {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  color: var(--color-white);
+  pointer-events: none;
+}
+
+.badge-avant {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.badge-apres {
+  background: var(--color-accent);
+}
+
+/* ========================================
+   Comparison Avant / Apres (side by side)
+   ======================================== */
+
+.comparison-pair {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.comparison-item {
+  flex: 1;
+  overflow: hidden;
+  background: var(--color-light);
+}
+
+.comparison-item picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.comparison-item .project-grid-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 768px) {
+  .comparison-pair {
+    flex-direction: column;
+    gap: 4px;
   }
 }

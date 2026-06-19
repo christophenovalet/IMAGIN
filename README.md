@@ -1,4 +1,4 @@
-# Imagin'In - Portfolio Automatique
+# Imag'In - Portfolio Automatique
 
 Système ultra-simple pour publier automatiquement un portfolio de peinture décorative à partir de photos uploadées sur GitHub.
 
@@ -194,4 +194,4 @@ Pour toute question technique :
 
 ## Licence
 
-MIT © 2025 Imagin'In
+MIT © 2025 Imag'In

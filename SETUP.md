@@ -1,4 +1,4 @@
-# Configuration Initiale - Imagin'In Portfolio
+# Configuration Initiale - Imag'In Portfolio
 
 Ce document explique comment configurer le dépôt GitHub pour la première fois.
 
@@ -16,7 +16,7 @@ Ce document explique comment configurer le dépôt GitHub pour la première fois
 2. Cliquer sur le bouton **"+"** en haut à droite → **"New repository"**
 3. Remplir les informations :
    - **Repository name :** `imagin-portfolio` (ou un autre nom)
-   - **Description :** "Portfolio automatique Imagin'In - Peinture décorative"
+   - **Description :** "Portfolio automatique Imag'In - Peinture décorative"
    - **Visibility :** **Public** (obligatoire pour GitHub Pages gratuit)
    - ⚠️ **Ne pas** cocher "Add a README file"
    - ⚠️ **Ne pas** ajouter .gitignore ou licence

@@ -1,4 +1,4 @@
-# Guide Rapide - Imagin'In Portfolio
+# Guide Rapide - Imag'In Portfolio
 
 ## Pour commencer (première fois)
 
@@ -21,7 +21,7 @@ cd U:\CLIENTS\IMAGIN
 # Initialiser git
 git init
 git add .
-git commit -m "Initial commit - Portfolio Imagin'In"
+git commit -m "Initial commit - Portfolio Imag'In"
 
 # Connecter au dépôt GitHub (remplacer USERNAME)
 git remote add origin https://github.com/USERNAME/imagin-portfolio.git

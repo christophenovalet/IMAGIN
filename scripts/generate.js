@@ -13,6 +13,48 @@ const FORMATS = [
   { ext: 'jpg', quality: 80 }
 ];
 
+// Helper: Parse image tag from filename (-main, -avant, -apres)
+function parseImageTag(filename) {
+  const name = path.parse(filename).name;
+  const match = name.match(/^(.+)-(main|avant|apres)$/i);
+  if (match) {
+    return { groupName: match[1].toLowerCase().replace(/[^a-z0-9]+/g, '_'), tag: match[2].toLowerCase() };
+  }
+  return { groupName: null, tag: null };
+}
+
+// Helper: Organize images into display groups (main first, avant/apres paired, then normal)
+function organizeImages(images) {
+  const mainImages = [];
+  const avantApresMap = {};
+  const normal = [];
+
+  for (const img of images) {
+    if (img.tag === 'main') {
+      mainImages.push(img);
+    } else if (img.tag === 'avant' || img.tag === 'apres') {
+      if (!avantApresMap[img.groupName]) avantApresMap[img.groupName] = {};
+      avantApresMap[img.groupName][img.tag] = img;
+    } else {
+      normal.push(img);
+    }
+  }
+
+  const groups = [];
+  for (const img of mainImages) groups.push({ type: 'single', images: [img] });
+  for (const [, pair] of Object.entries(avantApresMap)) {
+    if (pair.avant && pair.apres) {
+      groups.push({ type: 'comparison', avant: pair.avant, apres: pair.apres });
+    } else {
+      const img = pair.avant || pair.apres;
+      groups.push({ type: 'single', images: [img] });
+    }
+  }
+  for (const img of normal) groups.push({ type: 'single', images: [img] });
+
+  return groups;
+}
+
 // Helper: Create slug from filename
 function createSlug(filename) {
   const date = new Date().toISOString().split('T')[0];
@@ -77,30 +119,50 @@ function generateSrcset(basename, format) {
     .join(', ');
 }
 
-// Helper: Generate HTML for a single project
-function generateProjectHTML(projectData) {
-  const { slug, title, description, images } = projectData;
+// Helper: Generate a single <picture> element
+function generatePictureHTML(img, title, index, sizes) {
+  const webpSrcset = generateSrcset(img.basename, 'webp');
+  const jpgSrcset = generateSrcset(img.basename, 'jpg');
+  const badgeHTML = img.tag === 'avant' ? '<span class="badge badge-avant">Avant</span>'
+    : img.tag === 'apres' ? '<span class="badge badge-apres">Apres</span>'
+    : '';
 
-  const imageElements = images.map((img, index) => {
-    const webpSrcset = generateSrcset(img.basename, 'webp');
-    const jpgSrcset = generateSrcset(img.basename, 'jpg');
-
-    return `
-      <div class="project-grid-item">
+  return `
+        ${badgeHTML}
         <picture>
-          <source type="image/webp" srcset="${webpSrcset}" sizes="(max-width: 768px) 100vw, 50vw">
+          <source type="image/webp" srcset="${webpSrcset}" sizes="${sizes}">
           <img
             src="images/${img.basename}_1280.jpg"
             srcset="${jpgSrcset}"
-            sizes="(max-width: 768px) 100vw, 50vw"
+            sizes="${sizes}"
             alt="${title} - Photo ${index + 1}"
             loading="lazy"
             width="${img.width}"
             height="${img.height}"
             class="project-grid-image"
           >
-        </picture>
+        </picture>`;
+}
+
+// Helper: Generate HTML for a single project
+function generateProjectHTML(projectData) {
+  const { slug, title, description, images } = projectData;
+  const groups = organizeImages(images);
+
+  let photoIndex = 0;
+  const imageElements = groups.map(group => {
+    if (group.type === 'comparison') {
+      const avantHTML = generatePictureHTML(group.avant, title, ++photoIndex, '(max-width: 768px) 100vw, 25vw');
+      const apresHTML = generatePictureHTML(group.apres, title, ++photoIndex, '(max-width: 768px) 100vw, 25vw');
+      return `
+      <div class="comparison-pair">
+        <div class="comparison-item">${avantHTML}</div>
+        <div class="comparison-item">${apresHTML}</div>
       </div>`;
+    }
+    const img = group.images[0];
+    return `
+      <div class="project-grid-item">${generatePictureHTML(img, title, ++photoIndex, '(max-width: 768px) 100vw, 50vw')}</div>`;
   }).join('\n');
 
   const descriptionHTML = description ? `
@@ -113,7 +175,7 @@ function generateProjectHTML(projectData) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} - Imagin'In Décoration</title>
+  <title>${title} - Imag'In Décoration</title>
   <meta name="description" content="${description || 'Portfolio de peinture décorative - ' + title}">
   <meta name="robots" content="index, follow">
   <link rel="stylesheet" href="../../styles.css">
@@ -125,7 +187,7 @@ function generateProjectHTML(projectData) {
   <header class="site-header">
     <div class="container">
       <div class="header-content">
-        <a href="../../index.html" class="logo">Imagin'In</a>
+        <a href="../../index.html" class="logo">Imag'In</a>
         <nav class="main-nav">
           <a href="../../index.html">Portfolio</a>
           <a href="../../index.html#contact">Contact</a>
@@ -151,7 +213,7 @@ function generateProjectHTML(projectData) {
 
   <footer class="site-footer">
     <div class="container">
-      <p>&copy; ${new Date().getFullYear()} Imagin'In - Peinture décorative</p>
+      <p>&copy; ${new Date().getFullYear()} Imag'In - Peinture décorative</p>
     </div>
   </footer>
 </body>
@@ -189,8 +251,8 @@ function generateMainHTML(projects, presentation) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Imagin'In - Peinture Décorative & Rénovation</title>
-  <meta name="description" content="Imagin'In met ses 30 années d'expérience à votre service pour rendre vos espaces uniques et authentiques. Peinture intérieure, extérieure, effets décoratifs.">
+  <title>Imag'In - Peinture Décorative & Rénovation</title>
+  <meta name="description" content="Imag'In met ses 30 années d'expérience à votre service pour rendre vos espaces uniques et authentiques. Peinture intérieure, extérieure, effets décoratifs.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://www.imagin-deco.be/">
   <link rel="stylesheet" href="styles.css">
@@ -202,7 +264,7 @@ function generateMainHTML(projects, presentation) {
   <header class="site-header">
     <div class="container">
       <div class="header-content">
-        <h1 class="logo">Imagin'In</h1>
+        <h1 class="logo">Imag'In</h1>
         <nav class="main-nav">
           <a href="#portfolio">Portfolio</a>
           <a href="#contact">Contact</a>
@@ -243,7 +305,7 @@ function generateMainHTML(projects, presentation) {
 
   <footer class="site-footer">
     <div class="container">
-      <p>&copy; ${new Date().getFullYear()} Imagin'In - Peinture décorative</p>
+      <p>&copy; ${new Date().getFullYear()} Imag'In - Peinture décorative</p>
     </div>
   </footer>
 </body>
@@ -341,16 +403,24 @@ async function processDataFolder() {
       for (const imageFile of imageFiles) {
         const inputPath = path.join(projectPath, imageFile);
         const basename = path.parse(imageFile).name.replace(/[^a-z0-9]+/gi, '_');
+        const { groupName, tag } = parseImageTag(imageFile);
 
-        console.log(`   📸 ${imageFile}`);
+        console.log(`   📸 ${imageFile}${tag ? ` [${tag}]` : ''}`);
 
         try {
           const { width, height } = await processImage(inputPath, imagesDir, basename);
-          processedImages.push({ basename, width, height });
+          processedImages.push({ basename, width, height, tag, groupName });
         } catch (error) {
           console.log(`   ❌ Error processing ${imageFile}: ${error.message}`);
         }
       }
+
+      // Sort: -main images first (used as thumbnail on index.html)
+      processedImages.sort((a, b) => {
+        if (a.tag === 'main' && b.tag !== 'main') return -1;
+        if (a.tag !== 'main' && b.tag === 'main') return 1;
+        return 0;
+      });
 
       if (processedImages.length > 0) {
         projects.push({

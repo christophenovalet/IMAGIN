@@ -1,4 +1,4 @@
-# Projet Imagin'In - Portfolio Automatique
+# Projet Imag'In - Portfolio Automatique
 
 ## 🎯 Objectif
 
